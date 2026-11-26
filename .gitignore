@@ -1,0 +1,9 @@
+DownloadManager.exe
+DownloadManager.*.exe
+AriaDock-Setup*.msi
+*.user
+*.log
+*.aria2
+*.pyc
+__pycache__/
+.vs/
