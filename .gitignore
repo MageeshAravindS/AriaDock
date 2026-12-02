@@ -1,9 +1,15 @@
+# Build output
 DownloadManager.exe
 DownloadManager.*.exe
 AriaDock-Setup*.msi
+AriaDock-Test.msi
+artifacts/
 *.user
 *.log
 *.aria2
+
+# Tooling
 *.pyc
 __pycache__/
 .vs/
+.vscode/

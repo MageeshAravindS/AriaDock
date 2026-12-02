@@ -2,13 +2,26 @@
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArYnDC8odscl/7SbkD0O4fhcHQsNY2l5/0C1ATdV+HISRbKkysLeWPoiZyWv3LqmzBEkYEE4y4b9rIlxs9dEWh1l4jUwNvUX9m4sASLVYR4O9Ef7XGe5f8Vjl8bZ569mlIuqQMbZPJkqBn1YGhH2ST88NFWI7ljlPXiY0bvGSLAy/NK/AudM5pRxDNFyfTwUB00x6AwvHLfuDB8Q6acBOfhPaFwKKUcXBnQh4I9feDWEgGvc+fCA7wX3QfHVXRUM44sG2+Bp7ZFrmIaBjAShaJq3Xzbm0+bA8tRHRUyQf4bw4zWKqbXrbD7Jn8cEYnywSKqp91SAKw60wVpNEJxZ1mQIDAQAB",
   "permissions": [
     "downloads",
-    "nativeMessaging"
+    "nativeMessaging",
+    "storage"
   ],
   "manifest_version": 3,
   "background": {
-    "service_worker": "downloads.js"
+    "service_worker": "downloads.js",
+    "type": "module"
   },
-  "version": "1.0.0",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AriaDock"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "version": "1.1.0",
+  "description": "Hands browser downloads to the AriaDock desktop download manager.",
   "name": "AriaDock"
 }
 

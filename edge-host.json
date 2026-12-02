@@ -1,9 +1,0 @@
-{
-  "description": "Aria2 desktop download chooser",
-  "path": "DownloadManager.exe",
-  "allowed_origins": [
-    "chrome-extension://lcchojbhmhbfbcpmlgmgcnkdabbnonln/"
-  ],
-  "type": "stdio",
-  "name": "local.aria2.manager"
-}

@@ -1,0 +1,27 @@
+* text=auto
+
+*.cs text
+*.ps1 text
+*.psm1 text
+*.py text
+*.js text
+*.mjs text
+*.json text
+*.md text
+*.xml text
+*.html text
+*.css text
+*.svg text
+*.yml text
+*.yaml text
+*.gitignore text
+*.gitattributes text
+*.editorconfig text
+
+*.exe binary
+*.dll binary
+*.msi binary
+*.cab binary
+*.ico binary
+*.png binary
+*.resources binary

@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build, test and package
+        shell: pwsh
+        run: ./build.ps1 -Python python -Node node
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: AriaDock-${{ github.sha }}
+          path: |
+            DownloadManager.exe
+            DownloadManager.exe.config
+            AriaDock-Setup-x64.msi
+          if-no-files-found: error
