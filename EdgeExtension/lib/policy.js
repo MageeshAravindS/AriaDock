@@ -119,9 +119,9 @@ export function shouldIntercept(download, settings) {
 }
 
 export function isMagnetUrl(url) {
-  if (typeof url !== "string") return false;
+  if (typeof url !== "string" || /[\r\n]/.test(url)) return false;
   const text = url.trim();
-  if (!text || text.length > 8192 || /[\r\n]/.test(text)) return false;
+  if (!text || text.length > 8192) return false;
   return /^magnet:\?/i.test(text) && /(?:^|[?&])xt=urn:(?:btih|btmh):/i.test(text);
 }
 
