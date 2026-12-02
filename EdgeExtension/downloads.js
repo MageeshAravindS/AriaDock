@@ -3,9 +3,10 @@
 // explicitly replies "manager"; every other outcome, including a disconnect,
 // resumes it.
 
-import { normalizeSettings, shouldIntercept } from "./lib/policy.js";
+import { isMagnetUrl, normalizeSettings, shouldIntercept } from "./lib/policy.js";
 
 const NATIVE_HOST = "local.aria2.manager";
+const MAGNET_MENU_ID = "ariadock-grab-magnet";
 const SETTING_KEYS = ["enabled", "minSizeMb", "ignoredHosts"];
 
 let settingsCache = null;
@@ -193,6 +194,47 @@ async function handleCreated(item) {
   }
 }
 
+function registerMagnetMenu() {
+  try {
+    const menus = chrome.contextMenus;
+    if (!menus || typeof menus.create !== "function") return;
+    menus.removeAll(() => {
+      try {
+        menus.create({
+          id: MAGNET_MENU_ID,
+          title: "Download with AriaDock",
+          contexts: ["link"],
+          targetUrlPatterns: ["magnet:*"],
+        });
+      } catch (error) {
+        console.warn("AriaDock could not create magnet context menu:", error);
+      }
+    });
+  } catch (error) {
+    console.warn("AriaDock context menu setup failed:", error);
+  }
+}
+
+function handOffMagnet(url) {
+  try {
+    chrome.runtime.sendNativeMessage(
+      NATIVE_HOST,
+      {
+        url,
+        userAgent: typeof navigator !== "undefined" && navigator.userAgent ? navigator.userAgent : "",
+        size: "0",
+        referrer: "",
+      },
+      () => {
+        // Reading lastError prevents unchecked runtime.lastError warnings if the host exits early.
+        void chrome.runtime.lastError;
+      }
+    );
+  } catch (error) {
+    console.warn("AriaDock could not hand off magnet link:", error);
+  }
+}
+
 function start() {
   try {
     chrome.downloads.onCreated.addListener((item) => {
@@ -203,6 +245,25 @@ function start() {
     });
   } catch (error) {
     console.warn("AriaDock could not watch downloads:", error);
+  }
+
+  try {
+    if (chrome.runtime && chrome.runtime.onInstalled) {
+      chrome.runtime.onInstalled.addListener(registerMagnetMenu);
+    }
+    if (chrome.runtime && chrome.runtime.onStartup) {
+      chrome.runtime.onStartup.addListener(registerMagnetMenu);
+    }
+    if (chrome.contextMenus && chrome.contextMenus.onClicked) {
+      chrome.contextMenus.onClicked.addListener((info) => {
+        if (info && info.menuItemId === MAGNET_MENU_ID && isMagnetUrl(info.linkUrl)) {
+          handOffMagnet(info.linkUrl);
+        }
+      });
+    }
+    registerMagnetMenu();
+  } catch (error) {
+    console.warn("AriaDock could not register magnet menu:", error);
   }
 }
 

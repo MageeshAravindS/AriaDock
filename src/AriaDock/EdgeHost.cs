@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+using AriaDock.Core;
 
 namespace AriaDock {
     /// <summary>
@@ -27,12 +28,14 @@ namespace AriaDock {
                     string value;
                     if (!request.TryGetValue("url", out value)) throw new InvalidDataException();
 
-                    Uri link;
-                    if (!Uri.TryCreate(value, UriKind.Absolute, out link) ||
-                        (link.Scheme != "http" && link.Scheme != "https")) throw new InvalidDataException();
+                    DownloadSource source;
+                    string error;
+                    if (!DownloadSource.TryCreate(value, true, false, out source, out error) ||
+                        (source.Kind != SourceKind.Http && source.Kind != SourceKind.Magnet))
+                        throw new InvalidDataException();
 
                     using (var form = new DownloadManager(false)) {
-                        form.EnterEdgeMode(link.AbsoluteUri);
+                        form.EnterEdgeMode(source.Value);
                         long expected;
                         if (request.TryGetValue("size", out value) &&
                             long.TryParse(value, out expected) && expected > 0 && expected <= 1L << 40)

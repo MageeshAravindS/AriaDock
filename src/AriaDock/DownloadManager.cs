@@ -23,6 +23,7 @@ namespace AriaDock {
         readonly AppSettings savedSettings;
         readonly SettingsStore settingsStore;
         readonly bool restoreJobs;
+        readonly string initialSource;
         readonly List<string> logLines = new List<string>();
 
         TableLayoutPanel layout;
@@ -42,8 +43,11 @@ namespace AriaDock {
 
         static readonly Icon AppIcon = LoadAppIcon();
 
-        internal DownloadManager(bool restoreJobs) {
+        internal DownloadManager(bool restoreJobs) : this(restoreJobs, null) { }
+
+        internal DownloadManager(bool restoreJobs, string initialSource) {
             this.restoreJobs = restoreJobs;
+            this.initialSource = initialSource;
             PersistSettings = true;
             settingsStore = SettingsStore.Default();
             savedSettings = settingsStore.Load();
@@ -321,6 +325,10 @@ namespace AriaDock {
                 }
                 RefreshReadout();
                 RefreshButtons();
+                if (!edgeTransfer && !string.IsNullOrEmpty(initialSource)) {
+                    url.Text = initialSource;
+                    AddDownload();
+                }
             };
             FormClosed += delegate {
                 foreach (FileStream lease in leases.Values) lease.Dispose();
@@ -554,13 +562,13 @@ namespace AriaDock {
         void AddSource(string text, bool clearInput) {
             DownloadSource source;
             string error;
-            if (!DownloadSource.TryCreate(text, !edgeTransfer, !edgeTransfer, out source, out error)) {
+            if (!DownloadSource.TryCreate(text, true, !edgeTransfer, out source, out error)) {
                 status.Text = error;
                 url.Focus();
                 return;
             }
-            if (edgeTransfer && source.Kind != SourceKind.Http) {
-                status.Text = "This window only accepts web links.";
+            if (edgeTransfer && source.Kind != SourceKind.Http && source.Kind != SourceKind.Magnet) {
+                status.Text = "This window only accepts web or magnet links.";
                 return;
             }
             foreach (ListViewItem existing in queue.Items) {

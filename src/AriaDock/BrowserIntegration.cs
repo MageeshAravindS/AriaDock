@@ -64,6 +64,7 @@ namespace AriaDock {
                     if (key == null) throw new InvalidOperationException("The Edge registry key could not be created.");
                     key.SetValue(null, manifestPath, RegistryValueKind.String);
                 }
+                RegisterMagnetProtocol(executable, force);
                 message = "Browser integration registered for extension " + extensionId + ".";
                 return true;
             } catch (Exception ex) {
@@ -74,6 +75,45 @@ namespace AriaDock {
 
         public static string ExtensionDirectory {
             get { return FindExtensionDirectory(Application.ExecutablePath); }
+        }
+
+        static void RegisterMagnetProtocol(string executable, bool force) {
+            const string magnetKey = @"Software\Classes\magnet";
+            string command = "\"" + executable + "\" \"%1\"";
+            if (!force) {
+                try {
+                    using (RegistryKey existing = Registry.CurrentUser.OpenSubKey(magnetKey + @"\shell\open\command")) {
+                        string current = existing == null ? null : Convert.ToString(existing.GetValue(null));
+                        if (!string.IsNullOrWhiteSpace(current) &&
+                            !string.Equals(current, command, StringComparison.OrdinalIgnoreCase)) {
+                            string existingExe = ExtractCommandExecutable(current);
+                            if (!string.IsNullOrEmpty(existingExe) && File.Exists(existingExe)) return;
+                        }
+                    }
+                } catch (Exception) { }
+            }
+            using (RegistryKey root = Registry.CurrentUser.CreateSubKey(magnetKey)) {
+                if (root == null) return;
+                root.SetValue(null, "URL:Magnet Protocol", RegistryValueKind.String);
+                root.SetValue("URL Protocol", string.Empty, RegistryValueKind.String);
+                using (RegistryKey icon = root.CreateSubKey("DefaultIcon")) {
+                    if (icon != null) icon.SetValue(null, "\"" + executable + "\",0", RegistryValueKind.String);
+                }
+                using (RegistryKey cmd = root.CreateSubKey(@"shell\open\command")) {
+                    if (cmd != null) cmd.SetValue(null, command, RegistryValueKind.String);
+                }
+            }
+        }
+
+        static string ExtractCommandExecutable(string command) {
+            if (string.IsNullOrWhiteSpace(command)) return null;
+            string trimmed = command.Trim();
+            if (trimmed.StartsWith("\"", StringComparison.Ordinal)) {
+                int end = trimmed.IndexOf('"', 1);
+                return end > 1 ? trimmed.Substring(1, end - 1) : null;
+            }
+            int space = trimmed.IndexOf(' ');
+            return space > 0 ? trimmed.Substring(0, space) : trimmed;
         }
 
         static string ReadRegisteredPath() {

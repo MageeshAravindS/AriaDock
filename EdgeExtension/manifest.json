@@ -1,6 +1,7 @@
 {
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArYnDC8odscl/7SbkD0O4fhcHQsNY2l5/0C1ATdV+HISRbKkysLeWPoiZyWv3LqmzBEkYEE4y4b9rIlxs9dEWh1l4jUwNvUX9m4sASLVYR4O9Ef7XGe5f8Vjl8bZ569mlIuqQMbZPJkqBn1YGhH2ST88NFWI7ljlPXiY0bvGSLAy/NK/AudM5pRxDNFyfTwUB00x6AwvHLfuDB8Q6acBOfhPaFwKKUcXBnQh4I9feDWEgGvc+fCA7wX3QfHVXRUM44sG2+Bp7ZFrmIaBjAShaJq3Xzbm0+bA8tRHRUyQf4bw4zWKqbXrbD7Jn8cEYnywSKqp91SAKw60wVpNEJxZ1mQIDAQAB",
   "permissions": [
+    "contextMenus",
     "downloads",
     "nativeMessaging",
     "storage"

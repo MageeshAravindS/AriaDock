@@ -118,6 +118,13 @@ export function shouldIntercept(download, settings) {
   return { intercept: true, reason: "ok" };
 }
 
+export function isMagnetUrl(url) {
+  if (typeof url !== "string") return false;
+  const text = url.trim();
+  if (!text || text.length > 8192 || /[\r\n]/.test(text)) return false;
+  return /^magnet:\?/i.test(text) && /(?:^|[?&])xt=urn:(?:btih|btmh):/i.test(text);
+}
+
 export function formatBytes(bytes) {
   const value = typeof bytes === "number" && Number.isFinite(bytes) ? bytes : 0;
   if (value <= 0) return "0 B";

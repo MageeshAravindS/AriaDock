@@ -21,7 +21,16 @@ namespace AriaDock {
                 EdgeHost.Run();
                 return;
             }
-            Application.Run(new DownloadManager(true));
+            string initialSource = null;
+            if (args.Length > 0) {
+                AriaDock.Core.DownloadSource source;
+                string error;
+                if (AriaDock.Core.DownloadSource.TryCreate(args[0], true, false, out source, out error) &&
+                    source.Kind == AriaDock.Core.SourceKind.Magnet) {
+                    initialSource = source.Value;
+                }
+            }
+            Application.Run(new DownloadManager(true, initialSource));
         }
 
         static void Screenshot(string[] args) {

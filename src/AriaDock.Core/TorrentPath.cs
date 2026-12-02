@@ -44,16 +44,17 @@ namespace AriaDock.Core {
             string stem = name;
             int dot = stem.IndexOf('.');
             if (dot >= 0) stem = stem.Substring(0, dot);
-            switch (stem.ToUpperInvariant()) {
+            stem = stem.ToUpperInvariant();
+            switch (stem) {
                 case "CON":
                 case "PRN":
                 case "AUX":
                 case "NUL":
                     return true;
             }
-            return stem.Length == 3 &&
+            return stem.Length == 4 &&
                 (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)) &&
-                stem[2] >= '1' && stem[2] <= '9';
+                stem[3] >= '1' && stem[3] <= '9';
         }
     }
 }

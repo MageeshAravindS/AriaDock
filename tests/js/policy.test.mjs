@@ -6,6 +6,7 @@ import {
   normalizeSettings,
   hostOf,
   isIgnoredHost,
+  isMagnetUrl,
   shouldIntercept,
   formatBytes,
 } from "../../EdgeExtension/lib/policy.js";
@@ -233,4 +234,13 @@ test("formatBytes uses binary units and trims trailing zeroes", () => {
   assert.equal(formatBytes(5 * 1024 ** 3), "5 GB");
   assert.equal(formatBytes(1024 ** 4), "1 TB");
   assert.equal(formatBytes(1024 ** 5), "1 PB");
+});
+
+test("isMagnetUrl validates magnet links for context menu grabbing", () => {
+  assert.equal(isMagnetUrl("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Demo"), true);
+  assert.equal(isMagnetUrl("MAGNET:?dn=Demo&xt=urn:btmh:1220abcdef"), true);
+  assert.equal(isMagnetUrl("https://example.com/file.torrent"), false);
+  assert.equal(isMagnetUrl("magnet:?dn=MissingHash"), false);
+  assert.equal(isMagnetUrl("magnet:?xt=urn:btih:abc\n"), false);
+  assert.equal(isMagnetUrl(null), false);
 });
